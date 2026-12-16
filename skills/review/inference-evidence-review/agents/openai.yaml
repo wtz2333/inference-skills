@@ -1,0 +1,4 @@
+interface:
+  display_name: "推理验证与性能审查"
+  short_description: "核对 CI、真实推理、精度和性能证据，找出测试无法验证的结论"
+  default_prompt: "请用 $inference-evidence-review 检查这个 PR 的测试和实测数据能否支持它的正确性与性能结论。"

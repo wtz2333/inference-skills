@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR 行内评论与回复"
+  short_description: "把选中的问题写成简短的英文行内评论，核对作者回复和最新代码"
+  default_prompt: "请用 $inference-review-comments 把我选中的问题写成简短英文行内评论，只给草稿。"

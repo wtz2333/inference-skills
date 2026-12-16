@@ -1,0 +1,4 @@
+interface:
+  display_name: "推理框架设计审查"
+  short_description: "核对 RFC 和关联 PR 的交付范围，逐项判断公共层改动是否必要"
+  default_prompt: "请用 $inference-design-review 根据 RFC 检查这些 PR 是否能独立交付，逐项说明公共层修改的必要性。"

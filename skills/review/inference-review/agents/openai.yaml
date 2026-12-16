@@ -1,0 +1,4 @@
+interface:
+  display_name: "推理框架 PR 审查"
+  short_description: "审查 vLLM-Omni 和 Edge 的 PR、分支或本地改动，复核可触发的回归"
+  default_prompt: "请用 $inference-review 审查这个 PR，先理解设计，再检查当前支持配置下的实际问题。"
