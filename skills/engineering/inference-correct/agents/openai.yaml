@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM-Omni 错误固化与防线建设"
+  short_description: "将重复出现的 review、CI 与跨硬件问题按架构、检查工具、测试与 lessons.md 层级固化"
+  default_prompt: "请用 $inference-correct 归类 vLLM-Omni 近期反复出现的错误，按最高有效层级固化防线并用历史反例证明生效。"

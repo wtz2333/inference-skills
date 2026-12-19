@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM-Omni 影响面实证"
+  short_description: "超出 diff 追踪注册表、多卡通信、流式与跨硬件影响面，并用真实运行证明安全前提"
+  default_prompt: "请用 $inference-blast-radius 排查这次改动在注册表、多卡通信、流式与跨硬件路径上的影响面，并用真实代码证明关键前提。"

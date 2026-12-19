@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM-Omni 工程工作模式"
+  short_description: "面向 vLLM-Omni 与 Edge 日常维护、重构和排错的个人工程总入口"
+  default_prompt: "请用 $inference-mode 处理这项 vLLM-Omni 维护或开发任务，先核对设计归属与最小改动范围，再按实测证据交付。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM-Omni 真实环境验收建设"
+  short_description: "为 vLLM-Omni 与 Edge 服务构建并跑通覆盖启动、自检、驱动、留证与释放的验收技能"
+  default_prompt: "请用 $inference-verify 为当前 vLLM-Omni 能力或服务梳理真实入口，生成并跑通一套可重复执行的真机验收技能。"
