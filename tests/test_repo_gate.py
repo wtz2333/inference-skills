@@ -172,6 +172,47 @@ class GateTests(unittest.TestCase):
         result = self.gate("--base", "hooks", "--head", "bad", "--run", code=1)
         self.assertIn("expected pipeline failure", result["results"][-1]["detail"])
 
+    def test_external_link_is_rejected_before_launch(self):
+        (self.repo / "link").symlink_to(self.repo / "README.md")
+        self.write("tools/check_data.py", "raise SystemExit('must not run')\n")
+        self.commit("link-change")
+        for args in ((), ("--head", "link-change")):
+            self.assertIn("Link leaves the temporary copy", self.gate("--run", *args, code=1))
+
+    def test_untracked_whitespace_is_checked(self):
+        self.write("untracked.md", "trailing space \n")
+        result = self.gate(code=1)
+        self.assertIn("untracked-diff", {c["check"] for c in result["results"]})
+
+    def test_deletion_still_runs_always_run_hooks(self):
+        hook = {
+            "id": "site-policy",
+            "name": "example",
+            "entry": f'"{sys.executable}" policy.py',
+            "language": "system",
+            "always_run": True,
+            "pass_filenames": False,
+        }
+        self.write(
+            ".pre-commit-config.yaml", yaml.safe_dump({"repos": [{"repo": "local", "hooks": [hook]}]})
+        )
+        self.write("policy.py", "raise SystemExit('policy ran')\n")
+        self.commit("policy")
+        (self.repo / "README.md").unlink()
+        self.commit("deletion")
+        result = self.gate("--base", "policy", "--head", "deletion", "--run", code=1)
+        self.assertEqual(result["deleted"], ["README.md"])
+        self.assertIn("policy ran", result["results"][-1]["detail"])
+
+    def test_non_python_hooks_do_not_hide_ruff(self):
+        self.write(
+            ".pre-commit-config.yaml",
+            yaml.safe_dump({"repos": [{"repo": "local", "hooks": [{"id": "yaml"}]}]}),
+        )
+        self.write("pyproject.toml", "[tool.ruff]\nline-length = 88\n")
+        checks = self.gate(action="discover")["gates"]
+        self.assertTrue({"pre-commit", "ruff-check", "ruff-format"} <= set(checks))
+
     def test_targeted_checks_are_not_labeled_full_coverage(self):
         self.write("tools/check_a.py", "raise SystemExit(0)\n")
         self.write("tools/check_b.py", "raise SystemExit(1)\n")

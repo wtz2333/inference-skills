@@ -79,6 +79,8 @@ class Snapshot:
     def read(self, path: str) -> str:
         if self.sha:
             return git(self.repo, "cat-file", "blob", f"{self.sha}:{path}").decode("utf-8-sig")
+        if not (self.repo / path).resolve().is_relative_to(self.repo):
+            raise ValueError(f"Configuration points outside the repository: {path}")
         return (self.repo / path).read_text(encoding="utf-8-sig")
 
 
@@ -150,21 +152,27 @@ def plan(view: Snapshot, hooks: list[str]) -> list[Check]:
     if hooks:
         # Delegate file filters, exclusions, stages and dependencies to pre-commit.
         commands.append(Check("pre-commit", PRE_COMMIT, ["pre-commit", "run", "--files"]))
-    else:
-        config = next((p for p in ("ruff.toml", ".ruff.toml") if p in files), None)
-        if (
-            not config
-            and "pyproject.toml" in files
-            and "ruff" in tomllib.loads(view.read("pyproject.toml")).get("tool", {})
-        ):
-            config = "pyproject.toml"
-        if config:
-            commands.append(Check("ruff-check", config, ["ruff", "check", "--"]))
-            commands.append(Check("ruff-format", config, ["ruff", "format", "--check", "--"]))
+    config = next((p for p in ("ruff.toml", ".ruff.toml") if p in files), None)
+    if (
+        not config
+        and "pyproject.toml" in files
+        and "ruff" in tomllib.loads(view.read("pyproject.toml")).get("tool", {})
+    ):
+        config = "pyproject.toml"
+    if config and not {"ruff", "ruff-check"}.intersection(hooks):
+        commands.append(Check("ruff-check", config, ["ruff", "check", "--"]))
+    if config and "ruff-format" not in hooks:
+        commands.append(Check("ruff-format", config, ["ruff", "format", "--check", "--"]))
 
     for file in sorted(files):
         if re.fullmatch(r"tools/check_[^/]+\.py", file):
-            commands.append(Check(file, file, [sys.executable, "-B", file]))
+            # Let uv resolve a standalone script's declared dependencies.
+            launcher = (
+                ["uv", "run", "--no-project", "--script"]
+                if "# /// script" in view.read(file).splitlines()
+                else [sys.executable, "-B"]
+            )
+            commands.append(Check(file, file, [*launcher, file]))
         if file == "Cargo.toml" or (
             re.fullmatch(r"[^/]+/Cargo\.toml", file) and "workspace" in tomllib.loads(view.read(file))
         ):
@@ -252,7 +260,7 @@ def diff_checks(repo: Path, start: str, end: str, local: bool) -> list[dict]:
     ranges = [[start, end]]
     if local:
         ranges.extend([[], ["--cached"]])
-    return [
+    results = [
         run_check(
             repo,
             Check(
@@ -263,6 +271,19 @@ def diff_checks(repo: Path, start: str, end: str, local: bool) -> list[dict]:
         )
         for refs in ranges
     ]
+    if local:
+        for name in sorted(paths(repo, "ls-files", "-z", "--others", "--exclude-standard")):
+            # --no-index also returns 1 for a clean file that differs from the empty file.
+            p = subprocess.run(
+                ["git", "diff", "--no-index", "--check", "--", os.devnull, name],
+                cwd=repo,
+                capture_output=True,
+                check=False,
+            )
+            if p.returncode not in (0, 1) or p.stdout or p.stderr:
+                detail = (p.stdout + p.stderr).decode(errors="replace").strip()
+                results.append(result("untracked-diff", "FAIL", detail or name))
+    return results
 
 
 def dco_check(repo: Path, start: str | None, end: str) -> dict:
@@ -306,6 +327,10 @@ def isolated_copy(view: Snapshot, sha: str):
             git(dest, "add", "-A")
         else:
             git(dest, "checkout-index", "--all")
+        for name in view.files:
+            target = dest / name
+            if target.is_symlink() and not target.resolve().is_relative_to(dest):
+                raise ValueError(f"Link leaves the temporary copy: {name}")
         yield dest, git(dest, "write-tree").decode().strip()
 
 
@@ -327,7 +352,7 @@ def check_commands(args, view, sha, files, hooks, results):
     for check in commands:
         if check.name == "pre-commit" or check.name.startswith("ruff-"):
             targets = [f for f in files if check.name == "pre-commit" or f.endswith((".py", ".pyi"))]
-            if not targets:
+            if not targets and check.name != "pre-commit":
                 results.append(result(check.name, "NOT_APPLICABLE", "No matching files"))
                 continue
             check.command.extend("./" + f if f.startswith("-") else f for f in targets)
