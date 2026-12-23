@@ -62,6 +62,33 @@
 
 其他客户端可以分别登记 `skills/review` 与 `skills/engineering`，或复制单个技能的完整目录，保留同目录的参考资料和脚本。本地 diff 可以离线审查。远程 PR 需要能读取对应仓库的 GitHub 工具或已登录的 `gh`。
 
+## 新环境的 Codex 全局说明
+
+[AGENTS.md 模板](templates/AGENTS.template.md) 用于补充机器、算力调度、运行环境与存储信息。每台机器单独维护自己的副本。安装技能不会改动全局说明。项目规范留在目标仓库，开发和审查流程由技能提供。
+
+在新环境中打开本仓库，可以直接把下面这段交给 Codex。
+
+> 请参照 `templates/AGENTS.template.md` 补充本机的全局 `AGENTS.md`。使用 `CODEX_HOME` 指定的目录，未设置时使用 `~/.codex`。先只读核对本机可确认的信息，不读取凭据、不连接远端、不申请算力。已有文件先备份，只补充缺失项，保留原有内容。遇到符号链接或已有 `AGENTS.override.md` 时，先说明实际生效位置，给出补充草稿。无法确认或与现有记录冲突的项目单独列出，不猜测、不写入占位符。只修改本机副本，完成后说明写入位置和仍需确认的项目。
+
+也可以在新机器上从仓库根目录复制空白模板，再编辑本机副本。Codex 优先读取同目录下非空的 `AGENTS.override.md`。以下 Linux 命令遇到任一已有文件或符号链接都会保留原状。
+
+```bash
+(
+    set -eu
+    directory="${CODEX_HOME:-$HOME/.codex}"
+    for file in "$directory/AGENTS.override.md" "$directory/AGENTS.md"
+    do
+        if [ -e "$file" ] || [ -L "$file" ]
+        then
+            printf '保留已有文件 %s，请对照模板补充缺失项。\n' "$file"
+            exit 0
+        fi
+    done
+    mkdir -p "$directory"
+    cp -n templates/AGENTS.template.md "$directory/AGENTS.md"
+)
+```
+
 ## 使用检查脚本
 
 [repo_gate.py](skills/engineering/inference-mode/scripts/repo_gate.py) 会列出当前版本可找到的规则文件、技能、pre-commit 配置和候选命令。阅读适用文件后判断哪些要求真正生效。未知项目可以用相同命令。
