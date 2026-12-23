@@ -1,4 +1,4 @@
 interface:
-  display_name: "vLLM-Omni 对抗式压力审查"
-  short_description: "分配置、并发回退、跨硬件多视角并行破坏验证，只保留经真实运行证实的缺陷"
-  default_prompt: "请用 $inference-interrogate 对当前 vLLM-Omni 改动发起多视角对抗式压力审查，只保留真实命令证实的缺陷。"
+  display_name: "推理框架对抗式压力审查"
+  short_description: "分反向默认值、并发异常恢复、跨硬件、死分支与文档归因多视角挑刺"
+  default_prompt: "请用 $inference-interrogate 对当前推理框架改动发起多视角对抗式压力审查，只保留真实命令或确切源码证实的缺陷。"

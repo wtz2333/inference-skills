@@ -1,9 +1,9 @@
 ---
 name: inference-verify
-description: "为 vLLM-Omni（离线脚本、vllm serve --omni、WS /v1/realtime、多卡与 CUDA/ROCm/Ascend 节点）或 vLLM-Omni Edge（omni-windows）生成并自证一套可重复执行的真实环境验收技能，覆盖零卡预检、服务启动、健康自检、真实路径驱动、证据留存与按 PID/预约释放。"
+description: "为任意推理框架（内置 vLLM-Omni 与 Edge/omni-windows 示例）生成并自证一套可重复执行的真实环境验收技能，覆盖零卡预检、服务启动、健康自检、真实路径驱动、证据留存与按 PID/预约释放。"
 ---
 
-# vLLM-Omni 真实环境验收技能构建
+# 推理框架真实环境验收技能构建
 
 当某个模型、服务模式（离线推理、`vllm serve --omni`、WebSocket `/v1/realtime` 双工/AR-Diffusion、或 `omni-windows` 桌面服务）缺少可重复执行的真机验收流程时，使用本技能从代码库出发沉淀一套项目级验收技能，并在交付前完整跑通至少一条真实路径。单元测试与 Buildkite CI 接入配合仓库 `vllm-omni-test`。
 

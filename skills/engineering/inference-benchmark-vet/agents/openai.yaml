@@ -1,4 +1,4 @@
 interface:
-  display_name: "vLLM-Omni 性能与精度核查"
-  short_description: "用七项核查与 L002 证据规则把关 TTFT、RTF、diffusion 耗时与算子基准数据"
-  default_prompt: "请用 $inference-benchmark-vet 按七项核查清单和 L002 规则检验这组 vLLM-Omni 性能与精度测试数据。"
+  display_name: "推理框架性能与精度核查"
+  short_description: "用七项核查与证据一致性规则把关延迟、吞吐、显存与算子基准数据"
+  default_prompt: "请用 $inference-benchmark-vet 按七项核查清单检验这组推理框架性能与精度测试数据。"

@@ -1,9 +1,9 @@
 ---
 name: inference-benchmark-vet
-description: "在报告或采纳 vLLM-Omni 性能与精度数据（TTFT、AUDIO_TTFP、AUDIO_RTF、diffusion 耗时、算子微基准、峰值显存/HBM）前，通过七项实测核查清单与 L002 证据一致性要求逐项把关，防止未同步计时、跨芯片替代或配置失配。"
+description: "在报告或采纳推理框架（内置 vLLM-Omni 与 Edge 示例）性能与精度数据前，通过七项实测核查清单与证据一致性要求逐项把关，防止未同步计时、跨芯片替代或配置失配。"
 ---
 
-# vLLM-Omni 性能与精度测试核查清单
+# 推理框架性能与精度测试核查清单
 
 用于自测 benchmark、对比优化前后收益或依据性能数据决定默认策略前的把关。性能诊断与调优配合仓库 `omni-perf-opt` / `diffusion-perf-opt`；审查他人 PR 附带的性能声明用 `$inference-evidence-review`。每项结论必须基于真实运行数据。
 

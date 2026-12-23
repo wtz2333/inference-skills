@@ -1,9 +1,9 @@
 ---
 name: inference-correct
-description: "梳理 vLLM-Omni 与 Edge 仓库中反复出现的 review 意见、CI 失败或跨硬件踩坑，按架构隔离、类型约束、静态检查、Buildkite CI 测试与 lessons.md 规则的优先级固化防护，并用历史真实错误反向证明新检查有效。"
+description: "梳理推理框架（内置 vLLM-Omni 与 Edge 适配）中反复出现的 review 意见、CI 失败或跨硬件踩坑，按架构隔离、类型约束、静态/门控检查、CI 测试与经验文档的优先级固化防护，并用历史真实错误反向证明生效。"
 ---
 
-# vLLM-Omni 重复错误固化与防线建设
+# 推理框架重复错误固化与防线建设
 
 当同一类缺陷或 review 问题在 `vLLM-Omni` 或 `omni-windows` 里反复出现（例如跨层开关扩散、非 NPU 环境误导入 `torch_npu`、单 rank 抛异常卡死 collective、跨芯片替代证据、CI 未覆盖真实分支）时，不只往文档里追加提醒，而是尽量把防护固化进代码结构与自动化门禁。
 
