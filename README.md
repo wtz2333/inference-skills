@@ -1,8 +1,8 @@
 # Inference Skills
 
-用于推理框架代码审查与通用闭环工程开发的个人技能集，面向任意推理框架（内置 **vLLM-Omni** 与 **vLLM-Omni Edge / omni-windows** 薄适配页）。日常审查从 `$inference-review` 开始，日常开发与重构从 `$inference-mode` 开始。
+面向推理框架的个人技能集。审查 PR 或本地改动从 `$inference-review` 开始，开发和重构从 `$inference-mode` 开始。vLLM-Omni 和 Edge 提供可选的专项参考，其他项目可直接按本仓库的通用流程使用。
 
-### 代码审查（`skills/review/`）
+## 选择技能
 
 | 要回答的问题 | 技能 | 预期结果 |
 | --- | --- | --- |
@@ -10,34 +10,36 @@
 | 为什么要改公共层？几个 PR 能否独立交付？ | [`$inference-design-review`](skills/review/inference-design-review/SKILL.md) | 逐项说明省去修改的后果、可复用的入口、RFC 要求和缺口 |
 | 这个测试能发现回归吗？精度和提速结论可信吗？ | [`$inference-evidence-review`](skills/review/inference-evidence-review/SKILL.md) | 找到执行的真实分支，区分已有证据与仍需补测的部分 |
 | 怎么给作者写评论？回复解决了原问题吗？ | [`$inference-review-comments`](skills/review/inference-review-comments/SKILL.md) | 只处理选中的问题，给出简短英文草稿或复核最新回复 |
+| 实现、修复或重构需要哪些检查？ | [`$inference-mode`](skills/engineering/inference-mode/SKILL.md) | 根据用户目标、仓库规则和风险确定交付条件 |
+| 实现前如何拆分接口和多个 PR？ | [`$inference-architect`](skills/engineering/inference-architect/SKILL.md) | 数据结构、状态归属、依赖顺序与验收方式 |
+| 哪些未修改的调用方会受影响？ | [`$inference-blast-radius`](skills/engineering/inference-blast-radius/SKILL.md) | 按代码路径追踪资源、全局状态、多卡和跨平台风险 |
+| 如何反证高风险假设？ | [`$inference-interrogate`](skills/engineering/inference-interrogate/SKILL.md) | 已实测与源码已证实的问题、尚待验证的部分 |
+| 自测数据能否支持策略变更？ | [`$inference-benchmark-vet`](skills/engineering/inference-benchmark-vet/SKILL.md) | 分开判断测量、归因与可推广范围 |
+| 怎样避免同类缺陷再次出现？ | [`$inference-correct`](skills/engineering/inference-correct/SKILL.md) | 选择防护措施并用反例检验 |
+| 如何验收模型或真实服务？ | [`$inference-verify`](skills/engineering/inference-verify/SKILL.md) | 编写验收手册，或按授权运行并留存证据 |
 
-### 通用工程开发与验收（`skills/engineering/`）
+**在实际权限与安全边界内，我当前的明确指令优先于 skill 里的默认指令。** 保留项目已生效的业务约束、接口与输出要求。默认用中文报告，审查只读。对外发布、删除、付款、共享算力和不可逆操作需要有相应授权。保护密钥、凭据、私有记录与现有修改。
 
-采用“**通用六阶段闭环内核 + 自动仓库发现脚本 + 薄仓库适配页**”三层结构：`$inference-mode` 在 Phase 0 自动扫描目标仓库的 `AGENTS.md`、硬约束、`.claude/skills/` 与 `.agents/skills/` 以及门控命令，按阶段自动挂载仓库自有规范，避免跨仓库混用规则或跳过门控与独立复审：
+## 按场景使用
 
-| 维护任务 | 技能 | 预期结果 |
-| --- | --- | --- |
-| 六阶段闭环总入口（自动仓库发现、门控与独立审查） | [`$inference-mode`](skills/engineering/inference-mode/SKILL.md) | 驱动 Phase 0–6 闭环，自动挂载仓库技能与 `repo_gate.py`，修完必须重跑门控与复审 |
-| 写代码前拆清公共层与平台适配层边界及 PR 顺序 | [`$inference-architect`](skills/engineering/inference-architect/SKILL.md) | 确定数据结构、签名、状态唯一归属与可独立回滚的多 PR 拆分方案 |
-| 合入前超出 diff 追踪注册表、offloader、显存预算、全局状态与多硬件影响 | [`$inference-blast-radius`](skills/engineering/inference-blast-radius/SKILL.md) | 找出关键安全前提并按 5 级证据阶梯用真实代码运行证明 |
-| 合并前按反向默认值、并发回退、死分支与文档归因并行挑刺 | [`$inference-interrogate`](skills/engineering/inference-interrogate/SKILL.md) | 独立子代理多视角破坏验证，仅保留经真实运行或确切源码证实的缺陷 |
-| 自测延迟、吞吐、显存、算子微基准与精度对比 | [`$inference-benchmark-vet`](skills/engineering/inference-benchmark-vet/SKILL.md) | 通过七项核查把关瓶颈、同步、上限、复现与跨芯片边界 |
-| 把重复出现的 review、CI 与跨硬件踩坑固化进防线 | [`$inference-correct`](skills/engineering/inference-correct/SKILL.md) | 按架构、门控脚本、CI 测试与经验文档层级消除根因并反向验证 |
-| 为推理框架服务搭建可重复执行的真机验收手册 | [`$inference-verify`](skills/engineering/inference-verify/SKILL.md) | 生成并跑通覆盖零卡预检、启动、自检、驱动、留证与算力释放的验收技能 |
+> 用 $inference-review 复审这个 PR。只看现有模型和配置能触发的问题，重点查取消后仍在等待的请求。
 
-默认用中文报告，先检查设计，再追踪代码。只报告当前版本有依据的问题。发布评论和占用 GPU/NPU 算力卡均需要明确指令，审查本身保持只读。
+> 用 $inference-mode 修复指定模块的参数校验，给出能捕获这次回归的测试。
 
-## 三层通用工作流说明
+> 用 $inference-benchmark-vet 核对这组实验的重复性、计时范围和生成质量。只分析已有结果。
 
-- **通用内核**：`skills/engineering/inference-mode/references/{workflow.md,principles.md,worker.md}` 定义 Phase 0–6 闭环、工程原则与子代理首行必读契约。
-- **自动发现与只读门控脚本**：`skills/engineering/inference-mode/scripts/repo_gate.py`
-  - `discover --repo <路径>`：探测仓库画像（`vllm-omni` / `omni-windows` / `generic`）、入口规则、硬约束、内建技能清单与推荐门控命令。
-  - `check --repo <路径> --base <基线>`：只读执行对应仓库的机械门控（不原地修改仓库文件），支持 `--branches ...` 对关联 PR 序列逐分支检查。
-- **高频仓库薄适配页**：`skills/engineering/inference-mode/references/repos/{vllm-omni.md,omni-windows.md}`，记录仓库自动扫描易漏的隐含约束（例如 `vllm-omni` 的 SPDX/非 NPU 隔离/80 分独立审查，`omni-windows` 的远程 Dell 执行/禁建 worktree/禁触发 GitHub CI/Feature Bank 同步）。
+> 用 $inference-review-comments 复核作者对第二条的回复，仍有问题时给出简短英文行内评论草稿。
 
-## 使用
+局部修改按实际影响验证。高风险改动、提交 PR 前或用户明确要求时安排独立复审，同时遵守项目额外要求。实验重复次数由方案、波动和所需精度决定。缺少硬件时明确实测边界。
 
-可以直接把上表中的本地 `SKILL.md` 路径交给助手。需要按名称调用时，在本仓库根目录执行以下命令，将全部技能链接到 Linux 上的 Codex 技能目录。已有同名文件或链接会保留。
+### 仓库参考
+
+- [开发与验收](skills/engineering/inference-mode/references/workflow.md)说明如何识别规则来源、选择检查和验证关联分支。项目名称只帮助寻找参考资料。评分要求、版权声明、工作区、执行主机和 CI 约束以目标版本及实际环境为准。
+- [版本与差异](skills/review/inference-review/references/snapshot.md)涵盖 PR、工作区和增量复审。[多阶段推理](skills/review/inference-review/references/omni.md)、[流式交互](skills/review/inference-review/references/streaming.md)和 [Windows 服务](skills/review/inference-review/references/edge.md)提供故障案例和定位线索。
+
+## 安装
+
+可直接指定本地 `SKILL.md` 路径。在本仓库根目录执行以下命令，可将各技能链接到 Linux 上的 Codex 技能目录。已有同名文件和链接会保留。
 
 ```sh
 (
@@ -58,35 +60,35 @@
 )
 ```
 
-在 Antigravity 中，可在 `~/.gemini/config/skills.json` 的 `entries` 中登记本仓库的 `skills/review` 与 `skills/engineering` 目录，或将全部技能同步至 `~/.gemini/config/plugins/inference-skills/skills/`，保留 `SKILL.md` 和同目录的参考资料及脚本。审查远程 PR 时需要能读取目标仓库的 GitHub 工具或已登录的 `gh`。本地 diff 可以离线审查。
+其他客户端可以分别登记 `skills/review` 与 `skills/engineering`，或复制单个技能的完整目录，保留同目录的参考资料和脚本。本地 diff 可以离线审查。远程 PR 需要能读取对应仓库的 GitHub 工具或已登录的 `gh`。
 
-### 常用请求
+## 使用检查脚本
 
-> 用 $inference-mode 重构这个模块的硬件适配层，自动探测仓库规则与内建 skills，按六阶段闭环跑完门控与独立审查后再推送并同步 PR 正文。
+[repo_gate.py](skills/engineering/inference-mode/scripts/repo_gate.py) 会列出当前版本可找到的规则文件、技能、pre-commit 配置和候选命令。阅读适用文件后判断哪些要求真正生效。未知项目可以用相同命令。
 
-> 用 $inference-review 审查这个 Draft PR。只看当前支持的模型和配置，重点检查取消后还有没有请求在等待。
+```bash
+gate=skills/engineering/inference-mode/scripts/repo_gate.py
+uv run "$gate" discover --repo "$repo" --head "$head"
+uv run "$gate" check --repo "$repo" --base "$base" --head "$head" --format json
+```
 
-> 用 $inference-design-review 对照 RFC 检查这两个 PR。逐项说明 registry、runner 和公共协议为什么需要修改，哪些改动可以放回模型内部。
+`repo` 是目标仓库根目录，`base` 与 `head` 是 Git 引用。省略 `--head` 时包含当前工作区。有关联依赖时用 `--base "$base" --branches "$first" "$second"` 按顺序检查每个版本。未指定基线时，工作区有修改就检查本地差异，否则比较当前提交与其第一父提交。
 
-> 用 $inference-evidence-review 看看这组数据能否证明端到端更快，以及测试是否真的运行了新的 CUDA 实现。
-
-> 用 $inference-review-comments 复核作者对第二条的回复。如果问题仍然存在，给我一条简短英文行内评论草稿。
-
-> 用 $inference-benchmark-vet 核查这组 910B4 离线与流式对比脚本，确认不存在未同步计时或噪声偏差。
-
-## 按仓库和场景选择检查项
-
-- [版本与差异](skills/review/inference-review/references/snapshot.md)涵盖 PR 的实际基线、工作区、增量复审和过期行号。
-- [vLLM-Omni](skills/review/inference-review/references/omni.md)从用户入口追到模型、调度、跨阶段传输和输出。涉及交互时进一步检查[背压与取消时序](skills/review/inference-review/references/streaming.md)。
-- [Edge](skills/review/inference-review/references/edge.md)对应 `IndigoTan/omni-windows`，从 Windows HTTP 服务追到 Rust 控制器和 Python worker，分别核对预算、进程退出、Feature Bank 与目标机器验收。
-
-例如，怀疑取消请求会让同批其他请求崩溃时，先查是否允许多个请求进入同一批次，再查取消后是否仍会调用 runner。如果批次只能容纳一个请求，且空批次会直接返回，就排除这条假设，单独核对等待者能否退出、额度是否归还。
+- **默认只检查 Git 并列出未运行项。** 按配置或 `--dco` 核查签署。先确认工具、参数、项目隔离要求和代码可信性。禁止额外检出时，使用静态结果并在允许的环境另行执行项目检查。
+- **加 `--run` 会执行目标项目代码。** 在临时 Git 副本中运行候选命令，包括原生 pre-commit、配置的 Ruff、独立 `tools/check_*.py`、Cargo workspace 和结构测试。临时副本隔离普通文件写入，无法隔离网络、凭据或设备。仅在可信且有权限的环境中使用。原生工具需要可用的运行环境，启动时可能安装依赖。
+- 用可重复的 `--only` 选择适用项目，例如 `--run --only pre-commit`。通过 `--pytest-args` 指定额外测试时，子进程会禁用设备后端自动加载。只报告实际检查的项目，仍须核实未自动发现的业务要求、CI 和真机验收。
+- 退出码 1 表示失败。缺少工具或未执行的检查会显示 `INCOMPLETE` 并返回 2。显式使用 `--allow-missing-tools` 时只有缺失工具可放宽退出码。限定范围后其他项标为 `OUT_OF_SCOPE`，结果为 `PARTIAL` 时只代表所选检查成功。`PASS` 仅代表本次覆盖到的检查通过。
 
 ## 维护
 
-技能按 `skills/<类别>/<技能名>/SKILL.md` 组织。当前类别为 `review` 和 `engineering`。后续优化技能放入 `skills/optimization/`，沿用同一结构。名称在整个仓库中保持唯一。把专项资料放在技能自己的 `references/` 中，从入口按需链接，便于单独安装。新技能也要加入上方索引。
+技能按 `skills/<类别>/<技能名>/SKILL.md` 组织。后续优化技能放入 `skills/optimization/`。每个入口写明触发条件、资料选择和完成标准，把按需读取的细节放入技能自己的 `references/`，并更新索引。
 
-在仓库根目录运行 `uv run tools/check_skills.py`。检查工具自动发现各类别，核对目录名、技能描述、Codex 调用名、索引和本地参考链接。首次运行由 uv 准备检查依赖。修改审查规则后，再用一个实际缺陷和一个受配置限制的反例试用，检查能否说明依据并排除误报。
+```bash
+uv run tools/check_skills.py
+uv run tests/test_repo_gate.py
+```
+
+第一条命令核对技能名称、元数据、索引和本地链接。第二条使用隔离测试仓库检查版本、文件范围、检查状态和实际 hook 行为。首次运行由 uv 准备依赖。修改审查标准后，复用同一组实际缺陷和不可触发反例检查判断变化。
 
 ## 参考
 
