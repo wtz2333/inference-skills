@@ -89,6 +89,10 @@
 )
 ```
 
+### 完整全局规则模板
+
+如需同时同步通用工作规范与环境配置占位块，可使用脱敏后的完整模板 [templates/AGENTS.md](templates/AGENTS.md)（与仅记录机器资源信息的 `templates/AGENTS.template.md` 分工互补）：前半部分涵盖语言表达、任务处理、设计与依赖、文件操作、本机与远程执行边界、算力与远程安全、错误处理、测试与交付要求；后半部分为待填写的新环境配置占位块。搭建新环境时，将模板复制到目标客户端的全局规则位置（例如 `~/.gemini/config/AGENTS.md`、`~/.codex/AGENTS.md` 或 `~/.claude/CLAUDE.md`），再按实际主机、路径与环境填写末尾的 `## 本机与远程环境配置（按新环境填写）` 小节。
+
 ## 使用检查脚本
 
 [repo_gate.py](skills/engineering/inference-mode/scripts/repo_gate.py) 会列出当前版本可找到的规则文件、技能、pre-commit 配置和候选命令。阅读适用文件后判断哪些要求真正生效。未知项目可以用相同命令。
