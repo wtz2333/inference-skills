@@ -204,6 +204,23 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result["deleted"], ["README.md"])
         self.assertIn("policy ran", result["results"][-1]["detail"])
 
+    def test_pre_commit_skip_is_not_a_full_pass(self):
+        hook = {
+            "id": "site-policy",
+            "name": "policy",
+            "entry": f'"{sys.executable}" policy.py',
+            "language": "system",
+            "pass_filenames": False,
+        }
+        self.write(
+            ".pre-commit-config.yaml", yaml.safe_dump({"repos": [{"repo": "local", "hooks": [hook]}]})
+        )
+        self.write("policy.py", "raise SystemExit('unexpected execution')\n")
+        self.env["SKIP"] = "site-policy"
+        result = self.gate("--base", "base", "--run", code=2)
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.assertIn("SKIPPED", {r["status"] for r in result["results"]})
+
     def test_non_python_hooks_do_not_hide_ruff(self):
         self.write(
             ".pre-commit-config.yaml",

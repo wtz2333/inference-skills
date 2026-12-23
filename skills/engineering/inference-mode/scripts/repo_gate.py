@@ -371,7 +371,11 @@ def check_commands(args, view, sha, files, hooks, results):
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
             if check.name == "pytest-non-npu":
                 env["TORCH_DEVICE_BACKEND_AUTOLOAD"] = "0"
-            results.append(run_check(dest, check, env))
+            outcome = run_check(dest, check, env)
+            # Respect opt-outs, including hook aliases, without claiming complete coverage.
+            if check.name == "pre-commit" and env.get("SKIP", "").strip() and outcome["status"] == "PASS":
+                outcome = result(check.name, "SKIPPED", "SKIP is set. Full hook coverage is unverified.")
+            results.append(outcome)
             if git(dest, "diff", "--name-only", "-z", tree, "--"):
                 results.append(result("snapshot", "FAIL", f"{check.name} changed files in the copy"))
                 break
